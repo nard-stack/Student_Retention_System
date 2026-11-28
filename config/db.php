@@ -15,9 +15,9 @@ if ($isRailway) {
     // RAILWAY MYSQL SETTINGS
     $dbHost = getenv('DB_HOST') ?: getenv('MYSQLHOST');
     $dbPort = getenv('DB_PORT') ?: getenv('MYSQLPORT');
-    $dbUser = getenv('DB_USER') ?: getenv('MYSQLUSER');
-    $dbName = getenv('DB_NAME') ?: getenv('MYSQLDATABASE');
-    $dbPassword = getenv('DB_PASS');
+    $dbUser = getenv('DB_USERNAME') ?: getenv('MYSQLUSER');
+    $dbName = getenv('DB_DATABASE') ?: getenv('MYSQLDATABASE');
+    $dbPassword = getenv('DB_PASSWORD') ?: getenv('MYSQLPASSWORD');
 
     if ($dbPassword === false) {
         $dbPassword = getenv('MYSQLPASSWORD');
