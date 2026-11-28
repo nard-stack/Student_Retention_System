@@ -40,13 +40,20 @@ if ($dbPassword === false) {
 }
 
 // Validate configuration
-if (!$dbHost || !$dbPort || !$dbUser || !$dbName || $dbPassword === false || $dbPassword === '') {
+if (
+    !$dbHost ||
+    !$dbPort ||
+    !$dbUser ||
+    !$dbName ||
+    $dbPassword === false ||
+    ($isRailway && $dbPassword === '')
+) {
     error_log("Database configuration is incomplete. " .
     "Host: " . (empty($dbHost) ? "MISSING" : "OK") .
     ", Port: " . (empty($dbPort) ? "MISSING" : "OK") .
     ", User: " . (empty($dbUser) ? "MISSING" : "OK") .
     ", Name: " . (empty($dbName) ? "MISSING" : "OK") .
-    ", Password: " . (($dbPassword === false || $dbPassword === '') ? "MISSING" : "OK")
+    ", Password: " . (($dbPassword === false || ($isRailway && $dbPassword === '')) ? "MISSING" : "OK")
     );
     die("Database configuration error.");
 }
