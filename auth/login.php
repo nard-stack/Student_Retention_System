@@ -280,9 +280,9 @@ if (
                 ['cost' => 12]
             );
 
-            $pdo->beginTransaction();
-
             try {
+
+            $pdo->beginTransaction();
 
                 $ins = $pdo->prepare("
                     INSERT INTO users
@@ -366,14 +366,15 @@ if (
 
                 $regSuccess = true;
 
-            } catch (Exception $e) {
+            } catch (Throwable $e) {
 
-                $pdo->rollBack();
+                if ($pdo->inTransaction()) {
+                    $pdo->rollBack();
+                }
 
-                error_log($e->getMessage());
+                error_log("Registration error: " .$e->getMessage());
 
-                $regError =
-                    "Registration failed. Please try again.";
+                $regError = "Registration failed. Please try again.";
             }
         }
     }
