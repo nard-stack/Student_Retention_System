@@ -32,14 +32,25 @@ $stmt->execute([$user_id]);
 $student = $stmt->fetch();
 
 // Fetch the student's saved GPA history for the grade trend chart.
-$grade_stmt = $pdo->prepare("
-    SELECT gpa, edited_at
-    FROM student_edit_log
-    WHERE student_user_id = ? AND gpa IS NOT NULL
-    ORDER BY edited_at ASC, id ASC
-");
-$grade_stmt->execute([$user_id]);
-$grade_history = $grade_stmt->fetchAll();
+$dashboard_data_warning = false;
+$grade_history = [];
+try {
+    $grade_stmt = $pdo->prepare("
+        SELECT gpa, edited_at
+        FROM student_edit_log
+        WHERE student_user_id = ? AND gpa IS NOT NULL
+        ORDER BY edited_at ASC, id ASC
+    ");
+    $grade_stmt->execute([$user_id]);
+    $grade_history = $grade_stmt->fetchAll();
+} catch (PDOException $e) {
+    if (($e->errorInfo[1] ?? null) !== 1146) {
+        throw $e;
+    }
+
+    error_log("Student dashboard GPA history unavailable: " . $e->getMessage());
+    $dashboard_data_warning = true;
+}
 
 // Keep the chart useful even when the current GPA has not been edited yet.
 $current_gpa = $student['gpa'] ?? null;
@@ -48,15 +59,27 @@ if ($current_gpa !== null && (empty($grade_history) || end($grade_history)['gpa'
 }
 
 // Fetch interventions for this student
-$int_stmt = $pdo->prepare("
-    SELECT i.notes, i.status, i.created_at, u.fullname AS teacher_name
-    FROM interventions i
-    JOIN users u ON u.id = i.teacher_id
-    WHERE i.student_id = ?
-    ORDER BY i.created_at DESC
-");
-$int_stmt->execute([$student['id'] ?? 0]);
-$interventions = $int_stmt->fetchAll();
+$interventions_available = true;
+$interventions = [];
+try {
+    $int_stmt = $pdo->prepare("
+        SELECT i.notes, i.status, i.created_at, u.fullname AS teacher_name
+        FROM interventions i
+        JOIN users u ON u.id = i.teacher_id
+        WHERE i.student_id = ?
+        ORDER BY i.created_at DESC
+    ");
+    $int_stmt->execute([$student['id'] ?? 0]);
+    $interventions = $int_stmt->fetchAll();
+} catch (PDOException $e) {
+    if (($e->errorInfo[1] ?? null) !== 1146) {
+        throw $e;
+    }
+
+    error_log("Student dashboard interventions unavailable: " . $e->getMessage());
+    $interventions_available = false;
+    $dashboard_data_warning = true;
+}
 $intervention_results = ['open' => 0, 'in_progress' => 0, 'resolved' => 0];
 foreach ($interventions as $intervention) {
     if (isset($intervention_results[$intervention['status']])) {
@@ -214,6 +237,9 @@ body { font-family: 'DM Sans',sans-serif; background: var(--bg); color: var(--te
 <div class="content">
     <div class="welcome">Hello, <?= $student_name ?>!</div>
     <div class="welcome-sub">Here's a summary of your academic standing.</div>
+    <?php if ($dashboard_data_warning): ?>
+        <p style="color:var(--warning);margin-bottom:20px;">Some dashboard history is unavailable. Please contact your administrator.</p>
+    <?php endif; ?>
 
     <!-- Grading Summary Equivalent -->
     <div class="legend-card">
@@ -351,7 +377,9 @@ body { font-family: 'DM Sans',sans-serif; background: var(--bg); color: var(--te
     <!-- Interventions -->
     <div class="section-title">Instructor Interventions (<span id="int-count"><?= count($interventions) ?></span>)</div>
 
-    <?php if (empty($interventions)): ?>
+    <?php if (!$interventions_available): ?>
+        <p style="color:var(--muted);font-size:14px;">Intervention records are temporarily unavailable.</p>
+    <?php elseif (empty($interventions)): ?>
         <p style="color:var(--muted);font-size:14px;">No interventions on record.</p>
     <?php else: ?>
         <?php foreach ($interventions as $i): ?>
