@@ -3,13 +3,24 @@
 //  config/session.php  —  secure session bootstrap
 // ============================================================
 
-// Harden session cookie before session_start()
-ini_set('session.cookie_httponly', 1);   // no JS access to cookie
-ini_set('session.cookie_samesite', 'Strict');
-ini_set('session.use_strict_mode', 1);
-ini_set('session.cookie_secure', 0);     // set to 1 on HTTPS
+// Harden session cookies and support HTTPS deployments behind a proxy.
+$forwardedProto = $_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '';
+$isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+    || strtolower(trim((string)$forwardedProto)) === 'https';
+
+ini_set('session.cookie_httponly', '1');
+ini_set('session.use_strict_mode', '1');
+ini_set('session.cookie_samesite', 'Lax');
+ini_set('session.cookie_secure', $isHttps ? '1' : '0');
 
 if (session_status() === PHP_SESSION_NONE) {
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path' => '/',
+        'secure' => $isHttps,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
     session_start();
 }
 
