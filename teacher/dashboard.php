@@ -273,13 +273,6 @@ tr:hover td { background: rgba(255,255,255,.018); }
 #toast.show { opacity: 1; transform: translateY(0); }
 #toast .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 
-/* Grading Scale Overlay/Legend */
-.legend-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 24px; }
-.legend-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 15px; }
-.legend-item { display: flex; justify-content: space-between; padding: 8px 12px; background: rgba(255,255,255,0.02); border-radius: 6px; font-size: 12px; }
-.legend-grade { font-weight: 700; color: var(--accent); }
-.legend-pct { color: var(--muted); }
-
 /* ── Legend ── */
 .legend { margin-top: 18px; display: flex; gap: 20px; align-items: center; font-size: 12px; color: var(--muted); }
 .legend span { display: flex; align-items: center; gap: 6px; }
@@ -306,27 +299,6 @@ tr:hover td { background: rgba(255,255,255,.018); }
 </nav>
 
 <div class="content">
-    <h1 class="page-title">Student Overview</h1>
-
-    <!-- Grading Scale Legend -->
-    <div class="legend-card">
-        <div class="section-title" style="margin-bottom:4px;">Grading Scale Summary</div>
-        <div style="font-size:12px;color:var(--muted)">Equivalent percentages for manual grade entry</div>
-        <div class="legend-grid">
-            <div class="legend-item"><span class="legend-grade">1.00</span> <span class="legend-pct">96-100</span></div>
-            <div class="legend-item"><span class="legend-grade">1.25</span> <span class="legend-pct">93-95</span></div>
-            <div class="legend-item"><span class="legend-grade">1.50</span> <span class="legend-pct">90-92</span></div>
-            <div class="legend-item"><span class="legend-grade">1.75</span> <span class="legend-pct">87-89</span></div>
-            <div class="legend-item"><span class="legend-grade">2.00</span> <span class="legend-pct">84-86</span></div>
-            <div class="legend-item"><span class="legend-grade">2.25</span> <span class="legend-pct">81-83</span></div>
-            <div class="legend-item"><span class="legend-grade">2.50</span> <span class="legend-pct">78-80</span></div>
-            <div class="legend-item"><span class="legend-grade">2.75</span> <span class="legend-pct">75-77</span></div>
-            <div class="legend-item"><span class="legend-grade">3.00</span> <span class="legend-pct">74-75</span></div>
-            <div class="legend-item" style="border:1px solid rgba(248,81,73,0.2)"><span class="legend-grade" style="color:var(--danger)">4.00</span> <span class="legend-pct">INC</span></div>
-            <div class="legend-item" style="border:1px solid rgba(248,81,73,0.2)"><span class="legend-grade" style="color:var(--danger)">5.00</span> <span class="legend-pct">Below 74</span></div>
-        </div>
-    </div>
-
     <!-- Stats -->
     <div class="stats">
         <div class="stat">
