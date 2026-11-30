@@ -119,6 +119,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save_
 
 $adminName = clean($_SESSION['user_name']);
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -126,37 +127,179 @@ $adminName = clean($_SESSION['user_name']);
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Settings — Admin</title>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
 <style>
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-:root { --bg: #0a0f1e; --surface: #111827; --border: #1f2937; --accent: #f59e0b; --text: #f9fafb; --muted: #9ca3af; --danger: #ef4444; --success: #10b981; }
-body { font-family: 'DM Sans',sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
-.header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 60px; }
-.header-brand { font-family: 'Sora',sans-serif; font-weight: 700; font-size: 16px; }
-.header-right { display: flex; align-items: center; gap: 16px; color: var(--muted); font-size: 14px; }
-.header a, .nav a { color: var(--accent); text-decoration: none; }
-.nav { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; gap: 4px; }
-.nav a { display: block; padding: 12px 16px; color: var(--muted); font-size: 13px; border-bottom: 2px solid transparent; }
-.nav a:hover, .nav a.active { color: var(--text); border-bottom-color: var(--accent); }
-.content { max-width: 1000px; margin: 0 auto; padding: 28px 24px; }
-h1 { font-family: 'Sora',sans-serif; font-size: 22px; margin-bottom: 8px; }
-.intro { color: var(--muted); font-size: 13px; margin-bottom: 22px; }
-.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 22px; margin-bottom: 18px; }
-.panel h2 { font-family: 'Sora',sans-serif; color: var(--accent); font-size: 15px; margin-bottom: 16px; }
-.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.form-group { display: flex; flex-direction: column; gap: 6px; }
-.form-group.full { grid-column: 1 / -1; }
-label { color: var(--muted); font-size: 11px; font-weight: 600; text-transform: uppercase; }
-input, select, textarea { width: 100%; padding: 10px 12px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; font: inherit; outline: none; }
-input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-textarea { min-height: 320px; resize: vertical; font-family: Consolas, monospace; font-size: 12px; line-height: 1.5; }
-.help { color: var(--muted); font-size: 12px; line-height: 1.5; }
-.alert { padding: 11px 14px; border-radius: 6px; margin-bottom: 16px; font-size: 13px; }
-.alert-success { background: rgba(16,185,129,.12); border: 1px solid rgba(16,185,129,.3); color: #6ee7b7; }
-.alert-danger { background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.3); color: #fca5a5; }
-.button { border: 0; border-radius: 6px; padding: 11px 18px; color: #111; background: var(--accent); font-family: 'Sora',sans-serif; font-weight: 600; cursor: pointer; }
-@media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } .form-group.full { grid-column: auto; } .content { padding: 22px 16px; } .panel { padding: 16px; } }
+*, *::before, *::after { 
+    box-sizing: border-box; 
+    margin: 0;
+    padding: 0; 
+}
+:root { 
+    --bg: #0a0f1e; 
+    --surface: #111827; 
+    --border: #1f2937; 
+    --accent: #f59e0b; 
+    --text: #f9fafb; 
+    --muted: #9ca3af; 
+    --danger: #ef4444; 
+    --success: #10b981; 
+}
+body { 
+    font-family: 'DM Sans',sans-serif; 
+    background: var(--bg); 
+    color: var(--text); 
+    min-height: 100vh; 
+}
+.header { 
+    background: var(--surface); 
+    border-bottom: 1px solid var(--border); 
+    padding: 0 24px; 
+    display: flex; 
+    align-items: center; 
+    justify-content: space-between; 
+    height: 60px; 
+}
+.header-brand { 
+    font-family: 'Sora',sans-serif; 
+    font-weight: 700; 
+    font-size: 16px; 
+}
+.header-right { 
+    display: flex; 
+    align-items: center; 
+    gap: 16px; 
+    color: var(--muted); 
+    font-size: 14px; 
+}
+.header a, .nav a { 
+    color: var(--accent); 
+    text-decoration: none; 
+}
+.nav { 
+    background: var(--surface); 
+    border-bottom: 1px solid var(--border); 
+    padding: 0 24px; 
+    display: flex; 
+    gap: 4px; 
+}
+.nav a { 
+    display: block; 
+    padding: 12px 16px; 
+    color: var(--muted); 
+    font-size: 13px; 
+    border-bottom: 2px solid transparent; 
+}
+.nav a:hover, .nav a.active { 
+    color: var(--text); 
+    border-bottom-color: var(--accent); 
+}
+.content { 
+    max-width: 1000px; 
+    margin: 0 auto; 
+    padding: 28px 24px; 
+}
+h1 { 
+    font-family: 'Sora',sans-serif; 
+    font-size: 22px; 
+    margin-bottom: 8px; 
+}
+.intro { 
+    color: var(--muted); 
+    font-size: 13px; 
+    margin-bottom: 22px; 
+}
+.panel { 
+    background: var(--surface); 
+    border: 1px solid var(--border); 
+    border-radius: 8px; 
+    padding: 22px; 
+    margin-bottom: 18px; 
+}
+.panel h2 { 
+    font-family: 'Sora',sans-serif; 
+    color: var(--accent); 
+    font-size: 15px; 
+    margin-bottom: 16px; 
+}
+.form-grid { 
+    display: grid; 
+    grid-template-columns: repeat(2, minmax(0, 1fr)); 
+    gap: 14px; 
+}
+.form-group { 
+    display: flex; 
+    flex-direction: column; 
+    gap: 6px; 
+}
+.form-group.full { 
+    grid-column: 1 / -1; 
+}
+label { 
+    color: var(--muted); 
+    font-size: 11px; 
+    font-weight: 600; 
+    text-transform: uppercase; 
+}
+input, select, textarea { 
+    width: 100%; 
+    padding: 10px 12px; 
+    background: var(--bg); 
+    color: var(--text); 
+    border: 1px solid var(--border); 
+    border-radius: 6px; 
+    font: inherit; 
+    outline: none; 
+}
+input:focus, select:focus, textarea:focus { 
+    border-color: var(--accent); 
+}
+textarea { 
+    min-height: 320px; 
+    resize: vertical; 
+    font-family: Consolas, monospace; 
+    font-size: 12px; 
+    line-height: 1.5; 
+}
+.help { 
+    color: var(--muted); 
+    font-size: 12px; 
+    line-height: 1.5; 
+}
+.alert { 
+    padding: 11px 14px; 
+    border-radius: 6px; 
+    margin-bottom: 16px; 
+    font-size: 13px; 
+}
+.alert-success { 
+    background: rgba(16,185,129,.12);
+    border: 1px solid rgba(16,185,129,.3); 
+    color: #6ee7b7; 
+}
+.alert-danger { 
+    background: rgba(239,68,68,.12); 
+    border: 1px solid rgba(239,68,68,.3); 
+    color: #fca5a5; 
+}
+.button { 
+    border: 0; 
+    border-radius: 6px; 
+    padding: 11px 18px; 
+    color: #111; 
+    background: var(--accent); 
+    font-family: 'Sora',sans-serif; 
+    font-weight: 600; 
+    cursor: pointer; 
+}
+@media (max-width: 640px) { 
+    .form-grid { grid-template-columns: 1fr; } 
+    .form-group.full { grid-column: auto; } 
+    .content { padding: 22px 16px; } 
+    .panel { padding: 16px; } 
+}
 </style>
 </head>
+
 <body>
 <div class="header">
     <div class="header-brand">System Settings</div>
