@@ -42,6 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -49,9 +50,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin Portal — Student Retention System</title>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-<style>
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+<style>
+*, *::before, *::after { 
+    box-sizing: border-box; 
+    margin: 0; 
+    padding: 0; 
+}
 :root {
     --bg:       #0a0f1e;
     --surface:  #111827;
@@ -63,7 +68,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     --danger:   #ef4444;
     --radius:   10px;
 }
-
 body {
     font-family: 'DM Sans', sans-serif;
     background: var(--bg);
@@ -76,7 +80,6 @@ body {
     background-image:
         radial-gradient(ellipse 60% 40% at 50% -10%, rgba(245,158,11,.12), transparent);
 }
-
 .card {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -86,7 +89,6 @@ body {
     padding: 40px 32px 32px;
     box-shadow: 0 25px 60px rgba(0,0,0,.6);
 }
-
 .brand {
     text-align: center;
     margin-bottom: 32px;
@@ -110,9 +112,14 @@ body {
     font-weight: 700;
     letter-spacing: -.4px;
 }
-.brand p { font-size: 13px; color: var(--muted); margin-top: 5px; }
-
-.form-group { margin-bottom: 16px; }
+.brand p { 
+    font-size: 13px; 
+    color: var(--muted); 
+    margin-top: 5px; 
+}
+.form-group { 
+    margin-bottom: 16px; 
+}
 label {
     display: block;
     font-size: 12px;
@@ -138,7 +145,6 @@ input:focus {
     border-color: var(--accent);
     box-shadow: 0 0 0 3px rgba(245,158,11,.15);
 }
-
 .btn {
     width: 100%;
     padding: 12px;
@@ -153,9 +159,12 @@ input:focus {
     transition: background .2s, transform .1s;
     margin-top: 6px;
 }
-.btn:hover  { background: var(--accent-h); }
-.btn:active { transform: scale(.98); }
-
+.btn:hover  { 
+    background: var(--accent-h); 
+}
+.btn:active { 
+    transform: scale(.98);
+}
 .alert {
     padding: 10px 14px;
     border-radius: var(--radius);
@@ -165,7 +174,6 @@ input:focus {
     border: 1px solid rgba(239,68,68,.3);
     color: #fca5a5;
 }
-
 .back-link {
     text-align: center;
     margin-top: 22px;
@@ -174,12 +182,18 @@ input:focus {
     font-size: 13px;
     color: var(--muted);
 }
-.back-link a { color: var(--accent); text-decoration: none; font-weight: 500; }
-.back-link a:hover { text-decoration: underline; }
+.back-link a { 
+    color: var(--accent); 
+    text-decoration: none; 
+    font-weight: 500; 
+}
+.back-link a:hover { 
+    text-decoration: underline; 
+}
 </style>
 </head>
-<body>
 
+<body>
 <div class="card">
     <div class="brand">
         <div class="badge">Admin Portal</div>
@@ -217,6 +231,5 @@ input:focus {
         Not an admin? <a href="../auth/login.php">← Back to Portal</a>
     </div>
 </div>
-
 </body>
 </html>
