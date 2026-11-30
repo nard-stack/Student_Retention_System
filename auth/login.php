@@ -712,14 +712,8 @@ select option {
 }
 
 @media (max-width: 480px) {
-
-    .form-row {
-        grid-template-columns: 1fr;
-    }
-
-    .card {
-        padding: 24px 16px;
-    }
+    .form-row {grid-template-columns: 1fr;}
+    .card {padding: 24px 16px;}
 }
 
 </style>
@@ -729,25 +723,19 @@ select option {
 
 <div class="card">
 
-    <div class="brand">
+<div class="brand">
         <span class="brand-icon">🎓</span>
 
         <div class="brand-school">
             ACLC College Tacloban
         </div>
-
-        <h1>
-            Student Retention System
-        </h1>
-
-        <p>
-            Instructor &amp; Student Portal
-        </p>
+        <h1>Student Retention System</h1>
+        <p>Instructor &amp; Student Portal</p>
     </div>
 
     <div class="tabs">
 
-        <button
+    <button
             class="tab-btn <?= $activeTab==='login' ? 'active':'' ?>"
             onclick="switchTab('login',event)"
         >
@@ -1607,6 +1595,5 @@ function togglePw(id, btn) {
 })();
 
 </script>
-
 </body>
 </html>
