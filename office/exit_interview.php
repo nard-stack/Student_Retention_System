@@ -11,8 +11,6 @@ $user_role = $_SESSION['user_role'];
 $user_name = clean($_SESSION['user_name']);
 $roleLabels = [
     'teacher' => 'Class Adviser',
-    'guidance' => 'Guidance Office',
-    'sao' => 'SAO',
 ];
 $reasons = [
     'graduation' => 'Graduation',
@@ -73,16 +71,234 @@ $interviews = $pdo->query('SELECT e.interview_date, e.exit_reason, e.outcome, e.
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Exit Interview</title>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
 <style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#0d1117;--surface:#161b22;--border:#30363d;--accent:#2dd4bf;--text:#e6edf3;--muted:#8b949e;--danger:#f85149;--success:#3fb950;--radius:10px}
-body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
-.header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:10}.brand{font-family:'Sora',sans-serif;font-weight:700;font-size:16px}.right{display:flex;align-items:center;gap:16px;color:var(--muted);font-size:14px}.right a{color:var(--accent);text-decoration:none;font-size:13px}
-.nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;display:flex;gap:4px}.nav a{padding:12px 16px;color:var(--muted);text-decoration:none;font-size:13px;border-bottom:2px solid transparent}.nav a.active,.nav a:hover{color:var(--text);border-bottom-color:var(--accent)}
-.content{padding:28px 24px;max-width:1180px;margin:0 auto}.title{font-family:'Sora',sans-serif;font-size:22px;margin-bottom:6px}.subtitle{color:var(--muted);font-size:14px;margin-bottom:24px}.grid{display:grid;grid-template-columns:360px 1fr;gap:18px;align-items:start}.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px}.card h2{font-family:'Sora',sans-serif;font-size:15px;color:var(--accent);margin-bottom:18px}.form-group{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}label{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:600}select,input,textarea{width:100%;padding:10px 12px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font:13px 'DM Sans',sans-serif;outline:none}textarea{min-height:90px;resize:vertical}select:focus,input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(45,212,191,.12)}.btn{width:100%;padding:10px;border:0;border-radius:var(--radius);background:var(--accent);color:#06201d;font:600 13px 'Sora',sans-serif;cursor:pointer}.alert{padding:12px 16px;border-radius:var(--radius);font-size:14px;margin-bottom:18px}.success{background:rgba(63,185,80,.12);border:1px solid rgba(63,185,80,.3);color:#86efac}.error{background:rgba(248,81,73,.12);border:1px solid rgba(248,81,73,.3);color:#fca5a5}.table-wrap{overflow-x:auto}.table{width:100%;border-collapse:collapse}.table th{padding:11px 12px;text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid var(--border)}.table td{padding:13px 12px;font-size:13px;border-bottom:1px solid rgba(48,54,61,.6);vertical-align:top}.table tr:last-child td{border-bottom:0}.muted{color:var(--muted);font-size:12px;line-height:1.5}.pill{display:inline-block;padding:3px 8px;border-radius:20px;font-size:10px;text-transform:uppercase;font-weight:700;white-space:nowrap}.completed{background:rgba(63,185,80,.15);color:#86efac}.referred,.follow_up_required{background:rgba(245,158,11,.15);color:#fde68a}.empty{padding:28px 0;color:var(--muted);font-size:14px}
-@media(max-width:850px){.grid{grid-template-columns:1fr}.header{padding:0 16px}.right{gap:8px}.content{padding:22px 16px}}
+*,*::before,*::after{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+:root{
+    --bg:#0d1117;
+    --surface:#161b22;
+    --border:#30363d;
+    --accent:#2dd4bf;
+    --text:#e6edf3;
+    --muted:#8b949e;
+    --danger:#f85149;
+    --success:#3fb950;
+    --radius:10px;
+}
+body{
+    font-family:'DM Sans',sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+}
+.header{
+    background:var(--surface);
+    border-bottom:1px solid var(--border);
+    padding:0 24px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    height:60px;
+    position:sticky;
+    top:0;
+    z-index:10;
+}
+.brand{
+    font-family:'Sora',sans-serif;
+    font-weight:700;
+    font-size:16px;
+}
+.right{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    color:var(--muted);
+    font-size:14px;
+}
+.right a{
+    color:var(--accent);
+    text-decoration:none;
+    font-size:13px;
+}
+.nav{
+    background:var(--surface);
+    border-bottom:1px solid var(--border);
+    padding:0 24px;
+    display:flex;
+    gap:4px;
+}
+.nav a{
+    padding:12px 16px;
+    color:var(--muted);
+    text-decoration:none;
+    font-size:13px;
+    border-bottom:2px solid transparent;
+}
+.nav a.active,
+.nav a:hover{
+    color:var(--text);
+    border-bottom-color:var(--accent);
+}
+.content{
+    padding:28px 24px;
+    max-width:1180px;
+    margin:0 auto;
+}
+.title{
+    font-family:'Sora',sans-serif;
+    font-size:22px;
+    margin-bottom:6px;
+}
+.subtitle{
+    color:var(--muted);
+    font-size:14px;
+    margin-bottom:24px;
+}
+.grid{
+    display:grid;
+    grid-template-columns:360px 1fr;
+    gap:18px;
+    align-items:start;
+}
+.card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:20px;
+}
+.card h2{
+    font-family:'Sora',sans-serif;
+    font-size:15px;
+    color:var(--accent);
+    margin-bottom:18px;
+}
+.form-group{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    margin-bottom:14px;
+}
+label{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.5px;
+    color:var(--muted);
+    font-weight:600;
+}
+select,
+input,
+textarea{
+    width:100%;
+    padding:10px 12px;
+    background:var(--bg);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    color:var(--text);
+    font:13px 'DM Sans',sans-serif;
+    outline:none;
+}
+textarea{
+    min-height:90px;
+    resize:vertical;
+}
+select:focus,
+input:focus,
+textarea:focus{
+    border-color:var(--accent);
+    box-shadow:0 0 0 3px rgba(45,212,191,.12);
+}
+.btn{
+    width:100%;
+    padding:10px;
+    border:0;
+    border-radius:var(--radius);
+    background:var(--accent);
+    color:#06201d;
+    font:600 13px 'Sora',sans-serif;
+    cursor:pointer;
+}
+.alert{
+    padding:12px 16px;
+    border-radius:var(--radius);
+    font-size:14px;
+    margin-bottom:18px;
+}
+.success{
+    background:rgba(63,185,80,.12);
+    border:1px solid rgba(63,185,80,.3);
+    color:#86efac;
+}
+.error{
+    background:rgba(248,81,73,.12);
+    border:1px solid rgba(248,81,73,.3);
+    color:#fca5a5;
+}
+.table-wrap{
+    overflow-x:auto
+}
+.table{
+    width:100%;
+    border-collapse:collapse;
+}
+.table th{
+    padding:11px 12px;
+    text-align:left;
+    color:var(--muted);
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.4px;
+    border-bottom:1px solid var(--border);
+}
+.table td{
+    padding:13px 12px;
+    font-size:13px;
+    border-bottom:1px solid rgba(48,54,61,.6);
+    vertical-align:top;
+}
+.table tr:last-child td{
+    border-bottom:0;
+}
+.muted{
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.5;
+}
+.pill{
+    display:inline-block;
+    padding:3px 8px;
+    border-radius:20px;
+    font-size:10px;
+    text-transform:uppercase;
+    font-weight:700;
+    white-space:nowrap;
+}
+.completed{
+    background:rgba(63,185,80,.15);
+    color:#86efac;
+}
+.referred,
+.follow_up_required{
+    background:rgba(245,158,11,.15);
+    color:#fde68a;
+}
+.empty{
+    padding:28px 0;
+    color:var(--muted);
+    font-size:14px;
+}
+@media(max-width:850px){
+    .grid{grid-template-columns:1fr};
+    .header{padding:0 16px};
+    .right{gap:8px};
+    .content{padding:22px 16px};
+}
 </style>
 </head>
+
 <body>
 <header class="header"><div class="brand">⛔ Exit Interview</div><div class="right"><span><?= $user_name ?> · <?= clean($roleLabels[$user_role]) ?></span><a href="../auth/logout.php">Logout</a></div></header>
 <nav class="nav"><?php if ($user_role === 'teacher'): ?><a href="../teacher/dashboard.php">Dashboard</a><a href="../teacher/intervention.php">Interventions</a><?php endif; ?><a class="active" href="exit_interview.php">Exit Interview</a></nav>
