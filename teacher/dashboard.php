@@ -228,7 +228,7 @@ body {
     display: flex; 
     align-items: center; 
     gap: 16px; 
-    ont-size: 14px; 
+    font-size: 14px; 
     color: var(--muted); 
 }
 .header-right a { 
