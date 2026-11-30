@@ -31,32 +31,7 @@ $stmt = $pdo->prepare("SELECT * FROM students WHERE user_id = ?");
 $stmt->execute([$user_id]);
 $student = $stmt->fetch();
 
-// Fetch the student's saved GPA history for the grade trend chart.
 $dashboard_data_warning = false;
-$grade_history = [];
-try {
-    $grade_stmt = $pdo->prepare("
-        SELECT gpa, edited_at
-        FROM student_edit_log
-        WHERE student_user_id = ? AND gpa IS NOT NULL
-        ORDER BY edited_at ASC, id ASC
-    ");
-    $grade_stmt->execute([$user_id]);
-    $grade_history = $grade_stmt->fetchAll();
-} catch (PDOException $e) {
-    if (($e->errorInfo[1] ?? null) !== 1146) {
-        throw $e;
-    }
-
-    error_log("Student dashboard GPA history unavailable: " . $e->getMessage());
-    $dashboard_data_warning = true;
-}
-
-// Keep the chart useful even when the current GPA has not been edited yet.
-$current_gpa = $student['gpa'] ?? null;
-if ($current_gpa !== null && (empty($grade_history) || end($grade_history)['gpa'] !== $current_gpa)) {
-    $grade_history[] = ['gpa' => $current_gpa, 'edited_at' => date('Y-m-d H:i:s')];
-}
 
 // Fetch interventions for this student
 $interventions_available = true;
@@ -93,19 +68,20 @@ $risk_class = $risk_score >= 75 ? 'danger' : ($risk_score >= 50 ? 'warning' : 's
 $risk_bar_color = $risk_score >= 75 ? '#ef4444' : ($risk_score >= 50 ? '#f0883e' : '#10b981');
 
 // GPA Color Logic (1.0 = Best, 5.0/INC = Worst)
-$gpa_val = ($student['gpa'] === 'INC') ? 5.0 : (float)($student['gpa'] ?? 5.0);
+$student_gpa = $student['gpa'] ?? null;
+$gpa_val = ($student_gpa === 'INC') ? 5.0 : (float)($student_gpa ?? 5.0);
 $g_perf = max(0, (5 - $gpa_val) / 4 * 100);
 $a_perf = (float)($student['attendance_pct'] ?? 0);
 
 $gpa_class = ($gpa_val <= 2.0) ? 'success' : ($gpa_val <= 4.0 ? 'warning' : 'danger');
-$g_color_hex = getGPAColorRGB($student['gpa'] ?? 5.0);
+$g_color_hex = getGPAColorRGB($student_gpa ?? 5.0);
 
 $solution_items = [];
 if ($a_perf < 75) {
     $solution_items[] = ['title' => 'Attendance support', 'action' => 'Schedule a check-in with your instructor and identify barriers affecting attendance.', 'result' => number_format($a_perf, 1) . '% attendance', 'class' => 'warning'];
 }
-if ($gpa_val > 3.0 || ($student['gpa'] ?? '') === 'INC') {
-    $solution_items[] = ['title' => 'Academic recovery plan', 'action' => 'Prioritize tutoring, study-plan review, and completion of incomplete requirements.', 'result' => clean($student['gpa'] ?? '—') . ' GPA', 'class' => 'danger'];
+if ($gpa_val > 3.0 || $student_gpa === 'INC') {
+    $solution_items[] = ['title' => 'Academic recovery plan', 'action' => 'Prioritize tutoring, study-plan review, and completion of incomplete requirements.', 'result' => clean($student_gpa ?? '—') . ' GPA', 'class' => 'danger'];
 }
 if ($risk_score >= 50) {
     $solution_items[] = ['title' => 'Regular progress monitoring', 'action' => 'Review your progress with your instructor after each assessment or intervention.', 'result' => $risk_label . ' risk', 'class' => 'warning'];
@@ -118,6 +94,7 @@ $gpa_result = min(100, max(0, $g_perf));
 $risk_result = min(100, max(0, 100 - $risk_score));
 $max_interventions = max(1, max($intervention_results));
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -137,8 +114,8 @@ $max_interventions = max(1, max($intervention_results));
     --surface: #161b22; 
     --border: #30363d;
     --accent: #3b82f6; 
-    -text: #e6edf3; 
-    -muted: #8b949e;
+    --text: #e6edf3;
+    --muted: #8b949e;
     --danger: #f85149; 
     --warning: #f0883e; 
     --success: #3fb950; 
@@ -278,36 +255,6 @@ body {
     padding-bottom: 10px; 
 }
 
-/* Grading Summary Legend */
-.legend-card { 
-    background: var(--surface); 
-    border: 1px solid var(--border); 
-    border-radius: 12px; 
-    padding: 20px; 
-    margin-bottom: 28px; 
-}
-.legend-grid { 
-    display: grid; 
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); 
-    gap: 10px; 
-    margin-top: 15px; 
-}
-.legend-item { 
-    display: flex; 
-    justify-content: space-between; 
-    padding: 8px 12px; 
-    background: rgba(255,255,255,0.02); 
-    border-radius: 6px; 
-    font-size: 13px; 
-}
-.legend-grade { 
-    font-weight: 700; 
-    color: var(--accent); 
-}
-.legend-pct { 
-    color: var(--muted); 
-}
-
 /* Interventions */
 .section-title { 
     font-family: 'Sora',sans-serif; 
@@ -365,85 +312,6 @@ body {
     background: rgba(63,185,80,.15);  
     color: #86efac; 
     border: 1px solid rgba(63,185,80,.3); 
-}
-
-/* GPA history chart */
-.grade-card { 
-    background: var(--surface); 
-    border: 1px solid var(--border); 
-    border-radius: 12px; 
-    padding: 24px; 
-    margin-bottom: 28px; 
-}
-.grade-chart { 
-    position: relative; 
-    height: 230px; 
-    margin-top: 22px; 
-    padding: 0 12px 34px 38px; 
-}
-.grade-grid { 
-    position: absolute; 
-    inset: 0 12px 34px 38px; 
-    display: flex; 
-    flex-direction: column; 
-    justify-content: space-between; 
-    pointer-events: none; 
-}
-.grade-grid-line { 
-    display: flex; 
-    align-items: center; 
-    gap: 8px; 
-    border-top: 1px dashed rgba(139,148,158,.25); 
-    height: 0; 
-}
-.grade-grid-line span { 
-    width: 22px; 
-    margin-left: -30px; 
-    color: var(--muted); 
-    font-size: 10px; 
-    text-align: right; 
-}
-.grade-bars { 
-    position: relative; 
-    z-index: 1; 
-    display: flex; 
-    align-items: flex-end; 
-    gap: 12px; 
-    height: 100%; 
-    border-bottom: 1px solid var(--border); 
-    overflow-x: auto; 
-}
-.grade-bar-wrap { 
-    min-width: 54px; 
-    flex: 1; 
-    height: 100%; 
-    display: flex; 
-    flex-direction: column; 
-    justify-content: flex-end; 
-    align-items: center; 
-    gap: 7px; 
-}
-.grade-value { 
-    font-family: 'Sora', sans-serif; 
-    font-size: 11px; 
-    font-weight: 700; 
-    color: var(--text); 
-}
-.grade-bar { 
-    width: min(42px, 100%); 
-    min-height: 5px; 
-    border-radius: 6px 6px 0 0; 
-    transition: height .4s ease; 
-}
-.grade-date { 
-    color: var(--muted); 
-    font-size: 10px; 
-    white-space: nowrap; 
-}
-@media (max-width: 520px) { 
-    .grade-card { padding: 18px; } 
-    .grade-bars { gap: 8px; } 
-    .grade-bar-wrap { min-width: 48px; } 
 }
 
 /* Proposed solutions and results */
@@ -607,25 +475,6 @@ body {
         <p style="color:var(--warning);margin-bottom:20px;">Some dashboard history is unavailable. Please contact your administrator.</p>
     <?php endif; ?>
 
-    <!-- Grading Summary Equivalent -->
-    <div class="legend-card">
-        <div class="section-title" style="margin-bottom:4px;">Grading Scale Summary</div>
-        <div style="font-size:12px;color:var(--muted)">Standard grade to percentage equivalent mapping</div>
-        <div class="legend-grid">
-            <div class="legend-item"><span class="legend-grade">1.00</span> <span class="legend-pct">96-100</span></div>
-            <div class="legend-item"><span class="legend-grade">1.25</span> <span class="legend-pct">93-95</span></div>
-            <div class="legend-item"><span class="legend-grade">1.50</span> <span class="legend-pct">90-92</span></div>
-            <div class="legend-item"><span class="legend-grade">1.75</span> <span class="legend-pct">87-89</span></div>
-            <div class="legend-item"><span class="legend-grade">2.00</span> <span class="legend-pct">84-86</span></div>
-            <div class="legend-item"><span class="legend-grade">2.25</span> <span class="legend-pct">81-83</span></div>
-            <div class="legend-item"><span class="legend-grade">2.50</span> <span class="legend-pct">78-80</span></div>
-            <div class="legend-item"><span class="legend-grade">2.75</span> <span class="legend-pct">75-77</span></div>
-            <div class="legend-item"><span class="legend-grade">3.00</span> <span class="legend-pct">74-75</span></div>
-            <div class="legend-item" style="background:rgba(248,81,73,0.05)"><span class="legend-grade" style="color:var(--danger)">4.00</span> <span class="legend-pct">INC</span></div>
-            <div class="legend-item" style="background:rgba(248,81,73,0.05)"><span class="legend-grade" style="color:var(--danger)">5.00</span> <span class="legend-pct">Below 74</span></div>
-        </div>
-    </div>
-
     <?php if ($student): ?>
     <div class="stats">
         <div class="stat">
@@ -649,34 +498,6 @@ body {
             <div id="stat-risk" class="stat-value <?= $risk_class ?>"><?= clean($risk_label) ?></div>
         </div>
     </div>
-
-    <?php if (!empty($grade_history)): ?>
-    <div class="grade-card">
-        <div class="section-title" style="margin-bottom:4px;">Grade History</div>
-        <div style="font-size:12px;color:var(--muted)">Your GPA trend over recorded updates. Lower GPA values indicate stronger performance.</div>
-        <div class="grade-chart" aria-label="GPA history chart">
-            <div class="grade-grid" aria-hidden="true">
-                <?php foreach ([1, 2, 3, 4, 5] as $scale): ?>
-                    <div class="grade-grid-line"><span><?= $scale ?>.00</span></div>
-                <?php endforeach; ?>
-            </div>
-            <div class="grade-bars">
-                <?php foreach ($grade_history as $grade):
-                    $grade_value = ($grade['gpa'] === 'INC') ? 5.0 : min(5.0, max(1.0, (float)$grade['gpa']));
-                    $grade_height = max(8, (5 - $grade_value) / 4 * 100);
-                    $grade_label = $grade['gpa'] === 'INC' ? 'INC' : number_format((float)$grade['gpa'], 2);
-                    $grade_date = date('M d', strtotime($grade['edited_at']));
-                ?>
-                    <div class="grade-bar-wrap" title="<?= clean($grade_label) ?> GPA on <?= clean($grade_date) ?>">
-                        <span class="grade-value"><?= clean($grade_label) ?></span>
-                        <div class="grade-bar" style="height: <?= $grade_height ?>%; background: <?= getGPAColorRGB($grade['gpa']) ?>;"></div>
-                        <span class="grade-date"><?= clean($grade_date) ?></span>
-                    </div>
-                <?php endforeach; ?>
-            </div>
-        </div>
-    </div>
-    <?php endif; ?>
 
     <!-- AI Prediction Graph -->
     <div class="ai-viz-card">
@@ -768,7 +589,7 @@ let currentIntCount = <?= count($interventions) ?>;
 
 async function updateDashboard() {
     try {
-        const res = await fetch('get_student_data.php');
+        const res = await fetch('../admin/get_student_data.php');
         const data = await res.json();
         
         if (data.error) return;
