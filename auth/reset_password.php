@@ -192,218 +192,133 @@ if (
 
 body {
     margin: 0;
-
     min-height: 100vh;
-
     display: flex;
-
     align-items: center;
-
     justify-content: center;
-
     padding: 20px;
-
     font-family: 'DM Sans', sans-serif;
-
     background: #0d1117;
-
     color: #e6edf3;
 }
-
 .card {
     width: 100%;
-
     max-width: 440px;
-
     padding: 32px;
-
     background: #161b22;
-
     border: 1px solid #30363d;
-
     border-radius: 16px;
-
     box-shadow:
         0 24px 64px rgba(0,0,0,.55);
 }
-
 .logo {
     text-align: center;
-
     font-size: 34px;
-
     margin-bottom: 8px;
 }
-
 h1 {
     text-align: center;
-
     font-family: 'Sora', sans-serif;
-
     font-size: 21px;
-
     margin: 0 0 6px;
 }
-
 .subtitle {
     text-align: center;
-
     color: #8b949e;
-
     font-size: 13px;
-
     margin-bottom: 25px;
 }
-
 label {
     display: block;
-
     font-size: 11px;
-
     font-weight: 600;
-
     color: #8b949e;
-
     text-transform: uppercase;
-
     margin-bottom: 6px;
 }
-
 .form-group {
     margin-bottom: 14px;
 }
-
 .pw-wrap {
     position: relative;
 }
-
 input {
     width: 100%;
-
     padding: 11px 42px 11px 12px;
-
     background: #0d1117;
-
     border: 1px solid #30363d;
-
     border-radius: 10px;
-
     color: #e6edf3;
-
     font-family: inherit;
-
     outline: none;
 }
-
 input:focus {
     border-color: #3b82f6;
-
     box-shadow:
         0 0 0 3px rgba(59,130,246,.12);
 }
-
 .eye {
     position: absolute;
-
     right: 11px;
-
     top: 50%;
-
     transform: translateY(-50%);
-
     border: none;
-
     background: transparent;
-
     cursor: pointer;
-
     color: #8b949e;
 }
-
 .btn {
     width: 100%;
-
     padding: 11px;
-
     border: none;
-
     border-radius: 10px;
-
     background: #3b82f6;
-
     color: white;
-
     font-family: 'Sora', sans-serif;
-
     font-weight: 600;
-
     cursor: pointer;
 }
-
 .btn:hover {
     background: #2563eb;
 }
-
 .alert {
     padding: 11px 13px;
-
     border-radius: 10px;
-
     font-size: 13px;
-
     margin-bottom: 15px;
 }
-
 .alert-danger {
     background: rgba(248,81,73,.1);
-
     border: 1px solid rgba(248,81,73,.3);
-
     color: #fca5a5;
 }
-
 .alert-success {
     background: rgba(63,185,80,.1);
-
     border: 1px solid rgba(63,185,80,.3);
-
     color: #86efac;
-
     text-align: center;
 }
-
 .back {
     text-align: center;
-
     margin-top: 18px;
-
     font-size: 13px;
 }
-
 .back a {
     color: #3b82f6;
-
     text-decoration: none;
 }
-
 .back a:hover {
     text-decoration: underline;
 }
-
 .hint {
     color: #8b949e;
-
     font-size: 11px;
-
     margin-top: 5px;
 }
-
 </style>
-
 </head>
 
 <body>
-
 <div class="card">
 
     <div class="logo">
@@ -428,7 +343,6 @@ input:focus {
 
         </div>
 
-
         <a
             href="login.php"
             style="
@@ -447,7 +361,6 @@ input:focus {
 
         </a>
 
-
     <?php else: ?>
 
         <h1>
@@ -458,7 +371,6 @@ input:focus {
             Enter your new password below.
         </p>
 
-
         <?php if ($error): ?>
 
             <div class="alert alert-danger">
@@ -467,9 +379,7 @@ input:focus {
                 <?= htmlspecialchars($error) ?>
 
             </div>
-
         <?php endif; ?>
-
 
         <form method="POST">
 
@@ -480,7 +390,6 @@ input:focus {
                 name="action"
                 value="reset_password"
             >
-
 
             <div class="form-group">
 
@@ -514,7 +423,6 @@ input:focus {
                 </div>
 
             </div>
-
 
             <div class="form-group">
 
@@ -592,6 +500,5 @@ function togglePassword(id, btn) {
 }
 
 </script>
-
 </body>
 </html>
