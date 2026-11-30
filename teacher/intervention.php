@@ -95,12 +95,24 @@ $interventions = $interventions->fetchAll();
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Interventions — Instructor</title>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
 <style>
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+*, *::before, *::after { 
+    box-sizing: border-box; 
+    margin: 0; 
+    padding: 0; 
+}
 :root {
-    --bg: #0d1117; --surface: #161b22; --border: #30363d;
-    --accent: #3b82f6; --text: #e6edf3; --muted: #8b949e;
-    --danger: #f85149; --warning: #f0883e; --success: #3fb950; --radius: 10px;
+    --bg: #0d1117; 
+    --surface: #161b22; 
+    --border: #30363d;
+    --accent: #3b82f6; 
+    --text: #e6edf3; 
+    --muted: #8b949e;
+    --danger: #f85149; 
+    --warning: #f0883e; 
+    --success: #3fb950; 
+    --radius: 10px;
 }
 body { 
     font-family: 'DM Sans',sans-serif; 
@@ -352,12 +364,22 @@ textarea {
     border: 1px solid rgba(139,148,158,.3); 
 }
 .sugg-btn {
-    background: rgba(255,255,255,0.05); border: 1px solid var(--border);
-    border-radius: 4px; padding: 4px 8px; font-size: 11px; color: var(--muted);
-    cursor: pointer; transition: all 0.2s;
+    background: rgba(255,255,255,0.05); 
+    border: 1px solid var(--border);
+    border-radius: 4px; 
+    padding: 4px 8px; 
+    font-size: 11px; color: var(--muted);
+    cursor: pointer; 
+    transition: all 0.2s;
 }
-.sugg-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
-@media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+.sugg-btn:hover {
+    background: var(--accent); 
+    color: #fff; 
+    border-color: var(--accent); 
+}
+@media (max-width: 600px) { 
+    .form-row { grid-template-columns: 1fr; } 
+}
 </style>
 </head>
 
