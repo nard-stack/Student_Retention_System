@@ -95,6 +95,9 @@ body {
     background: var(--bg); 
     color: var(--text); 
     min-height: 100vh;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
 }
 .header { 
     background: var(--surface); 
@@ -130,6 +133,10 @@ body {
     padding: 28px 24px; 
     max-width: 500px; 
     margin: 0 auto; 
+    height: calc(100vh - 60px);
+    height: calc(100dvh - 60px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
 }
 .page-title { 
     font-family: 'Sora',sans-serif; 
