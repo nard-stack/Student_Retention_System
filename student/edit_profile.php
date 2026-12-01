@@ -127,6 +127,8 @@ body {
     padding: 28px 24px; 
     max-width: 500px; 
     margin: 0 auto; 
+    max-height: calc(100vh - 60px);
+    overflow-y: auto;
 }
 .page-title { 
     font-family: 'Sora',sans-serif; 
