@@ -99,6 +99,9 @@ body {
 .header { 
     background: var(--surface); 
     border-bottom: 1px solid var(--border); 
+    position: sticky;
+    top: 0;
+    z-index: 1;
     padding: 0 24px; 
     display: flex; 
     align-items: center; 
@@ -127,8 +130,6 @@ body {
     padding: 28px 24px; 
     max-width: 500px; 
     margin: 0 auto; 
-    max-height: calc(100vh - 60px);
-    overflow-y: auto;
 }
 .page-title { 
     font-family: 'Sora',sans-serif; 
