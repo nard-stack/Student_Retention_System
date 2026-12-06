@@ -137,6 +137,10 @@ body {
     height: calc(100dvh - 60px);
     overflow-y: auto;
     overscroll-behavior: contain;
+    scrollbar-width: none;
+}
+.content::-webkit-scrollbar {
+    display: none;
 }
 .page-title { 
     font-family: 'Sora',sans-serif; 
