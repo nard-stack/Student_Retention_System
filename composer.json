@@ -2,6 +2,7 @@
 {
     "require": {
         "ext-pdo_mysql": "*",
+        "phpmailer/phpmailer": "^7.4.1",
         "google/apiclient": "^2.18"
     }
 }
