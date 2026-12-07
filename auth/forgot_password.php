@@ -534,6 +534,7 @@ select:focus {
             <div
                 class="form-group"
                 id="email-input"
+                hidden
             >
                 <label>
                     Email Address
@@ -544,6 +545,7 @@ select:focus {
                     id="email-identifier"
                     placeholder="Enter your account email"
                     autocomplete="email"
+                    disabled
                 >
                 <div class="info">
                     Enter the email address registered to this account.
@@ -555,7 +557,7 @@ select:focus {
             <div
                 class="form-group"
                 id="student-input"
-                style="display:none;"
+                hidden
             >
                 <label>Student ID</label>
                 <input
@@ -566,6 +568,7 @@ select:focus {
                     maxlength="11"
                     inputmode="numeric"
                     autocomplete="off"
+                    disabled
                     oninput="this.value=this.value.replace(/[^0-9]/g,'')"
                 >
                 <div class="info">
@@ -638,23 +641,18 @@ function changeForgotRole(role) {
         document.getElementById('email-identifier');
     const studentInput =
         document.getElementById('student-identifier');
-    if (role === 'student') {
-        email.style.display = 'none';
-        student.style.display = 'block';
-        emailInput.required = false;
-        studentInput.required = true;
-    } else if (role) {
-        email.style.display = 'block';
-        student.style.display = 'none';
-        emailInput.required = true;
-        studentInput.required = false;
-    } else {
-        email.style.display = 'none';
-        student.style.display = 'none';
-        emailInput.required = false;
-        studentInput.required = false;
-    }
+    const isStudent = role === 'student';
+    const hasRole = role !== '';
+
+    email.hidden = !hasRole || isStudent;
+    student.hidden = !isStudent;
+    emailInput.disabled = email.hidden;
+    studentInput.disabled = student.hidden;
+    emailInput.required = !email.hidden;
+    studentInput.required = !student.hidden;
 }
+
+changeForgotRole(document.getElementById('forgot-role').value);
 </script>
 </body>
 </html>
