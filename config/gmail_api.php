@@ -47,12 +47,19 @@ function send_gmail_api_email(
         throw new RuntimeException('Invalid sender email address.');
     }
 
-    $client = new Google\Client();
+    $clientClass = 'Google\\Client';
+    if (!class_exists($clientClass)) {
+        throw new RuntimeException(
+            'Google API PHP Client is not installed or could not be autoloaded.'
+        );
+    }
+
+    $client = new $clientClass();
 
     $client->setClientId($clientId);
     $client->setClientSecret($clientSecret);
     $client->setScopes([
-        Google\Service\Gmail::GMAIL_SEND
+        'https://www.googleapis.com/auth/gmail.send'
     ]);
 
     // Obtain a fresh access token using the refresh token.
@@ -67,7 +74,14 @@ function send_gmail_api_email(
 
     $client->setAccessToken($token);
 
-    $gmail = new Google\Service\Gmail($client);
+    $gmailServiceClass = 'Google\\Service\\Gmail';
+    if (!class_exists($gmailServiceClass)) {
+        throw new RuntimeException(
+            'Google Gmail API service is not installed or could not be autoloaded.'
+        );
+    }
+
+    $gmail = new $gmailServiceClass($client);
 
     // Prepare the email content.
     $boundary = uniqid('gmail_boundary_');
@@ -104,7 +118,14 @@ function send_gmail_api_email(
         '='
     );
 
-    $message = new Google\Service\Gmail\Message();
+    $messageClass = 'Google\\Service\\Gmail\\Message';
+    if (!class_exists($messageClass)) {
+        throw new RuntimeException(
+            'Google Gmail API message class is not installed or could not be autoloaded.'
+        );
+    }
+
+    $message = new $messageClass();
     $message->setRaw($encodedMessage);
 
     // Send through the authenticated Gmail account.

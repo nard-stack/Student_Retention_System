@@ -20,8 +20,8 @@ if (!file_exists($autoloadPath)) {
 
 require_once $autoloadPath;
 
-if (!class_exists(\Google\Client::class) ||
-    !class_exists(\Google\Service\Gmail::class)) {
+if (!class_exists('Google\\Client') ||
+    !class_exists('Google\\Service\\Gmail')) {
     error_log("Google API PHP Client is not installed correctly.");
     die("Email service is temporarily unavailable. Please contact the administrator.");
 }
