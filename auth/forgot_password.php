@@ -1,16 +1,16 @@
 <?php
 // ============================================================
 // auth/forgot_password.php
-// Forgot Password - Send OTP to registered Gmail
+// Forgot Password - Send OTP to registered email
 // ============================================================
 
 require_once '../config/db.php';
 require_once '../config/session.php';
 require_once '../config/system_settings.php';
-require_once '../config/gmail_api.php';
+require_once '../config/system_mailer.php';
 ensure_system_settings_table($pdo);
 
-// Gmail API dependency check.
+// Mailer dependency check.
 $autoloadPath = __DIR__ . '/../vendor/autoload.php';
 
 if (!file_exists($autoloadPath)) {
@@ -20,9 +20,8 @@ if (!file_exists($autoloadPath)) {
 
 require_once $autoloadPath;
 
-if (!class_exists('Google\\Client') ||
-    !class_exists('Google\\Service\\Gmail')) {
-    error_log("Google API PHP Client is not installed correctly.");
+if (!class_exists('PHPMailer\\PHPMailer\\PHPMailer')) {
+    error_log("PHPMailer is not installed correctly.");
     die("Email service is temporarily unavailable. Please contact the administrator.");
 }
 
@@ -193,75 +192,61 @@ if (
                 // SEND EMAIL
                 // --------------------------------------------
 
-                    try {
-                        // Prepare the email recipient.
-                        $to = $user['email'];
+                try {
+                    $mail = create_system_mailer($mailSettings);
+                    $mail->addAddress($user['email'], $user['fullname']);
+                    $mail->isHTML(true);
+                    $mail->Subject = preg_replace(
+                        '/[\r\n]+/',
+                        ' ',
+                        $mailSettings['mail_subject'] ?? 'ACLC Student Retention System - Password Reset OTP'
+                    );
 
-                        // Prepare the email subject.
-                        $subject = preg_replace(
-                            '/[\r\n]+/',
-                            ' ',
-                            $mailSettings['mail_subject'] ?? 'ACLC Student Retention System - Password Reset OTP'
-                        );
+                    $template = $mailSettings['mail_template']
+                        ?? file_get_contents(__DIR__ . '/../templates/password_reset_email.html');
+                    $mail->Body = str_replace(
+                        ['{{name}}', '{{otp}}', '{{expiry_minutes}}', '{{app_name}}'],
+                        [
+                            htmlspecialchars($user['fullname'], ENT_QUOTES, 'UTF-8'),
+                            htmlspecialchars($otp, ENT_QUOTES, 'UTF-8'),
+                            '10',
+                            htmlspecialchars(
+                                $mailSettings['mail_from_name'] ?? 'ACLC College Tacloban',
+                                ENT_QUOTES,
+                                'UTF-8'
+                            ),
+                        ],
+                        $template
+                    );
+                    $mail->AltBody =
+                        "Your ACLC password reset OTP is: "
+                        . $otp
+                        . ". This code expires in 10 minutes.";
+                    $mail->send();
 
-                        // Load the existing email template.
-                        $template = $mailSettings['mail_template']
-                            ?? file_get_contents(__DIR__ . '/../templates/password_reset_email.html');
+                    $success =
+                        "A 6-digit verification code has been sent to your registered email address.";
 
-                        // Prepare the HTML email.
-                        $htmlBody = str_replace(
-                            ['{{name}}', '{{otp}}', '{{expiry_minutes}}', '{{app_name}}'],
-                            [
-                                htmlspecialchars($user['fullname'], ENT_QUOTES, 'UTF-8'),
-                                htmlspecialchars($otp, ENT_QUOTES, 'UTF-8'),
-                                '10',
-                                htmlspecialchars(
-                                    $mailSettings['mail_from_name'] ?? 'ACLC College Tacloban',
-                                    ENT_QUOTES,
-                                    'UTF-8'
-                                ),
-                            ],
-                            $template
-                        );
+                } catch (Throwable $e) {
+                    // Remove OTP if email sending fails.
+                    $pdo->prepare("
+                        DELETE FROM password_resets
+                        WHERE user_id = ?
+                        AND used = 0
+                    ")->execute([$user['id']]);
 
-                        // Prepare the plain-text email.
-                        $plainBody =
-                            "Your ACLC password reset OTP is: "
-                            . $otp
-                            . ". This code expires in 10 minutes.";
+                    unset(
+                        $_SESSION['forgot_user_id'],
+                        $_SESSION['forgot_role'],
+                        $_SESSION['forgot_email']
+                    );
 
-                        // Send using Gmail API.
-                        send_gmail_api_email(
-                            $to,
-                            $subject,
-                            $htmlBody,
-                            $plainBody
-                        );
+                    error_log(
+                        "Forgot Password SMTP Error: " . $e->getMessage()
+                    );
 
-                        $success =
-                            "A 6-digit verification code has been sent to your registered email address.";
-
-                    } catch (Throwable $e) {
-
-                        // Remove OTP if email sending fails.
-                        $pdo->prepare("
-                            DELETE FROM password_resets
-                            WHERE user_id = ?
-                            AND used = 0
-                        ")->execute([$user['id']]);
-
-                        unset(
-                            $_SESSION['forgot_user_id'],
-                            $_SESSION['forgot_role'],
-                            $_SESSION['forgot_email']
-                        );
-
-                        error_log(
-                            "Forgot Password Gmail API Error: " . $e->getMessage()
-                        );
-
-                        $error =
-                            "Unable to send the verification code. Please contact the administrator.";
+                    $error =
+                        "Unable to send the verification code. Please contact the administrator.";
 
                 }
             }
