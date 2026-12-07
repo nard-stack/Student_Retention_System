@@ -8,9 +8,10 @@ require_once '../config/db.php';
 require_once '../config/session.php';
 require_once '../config/system_settings.php';
 require_once '../config/system_mailer.php';
+require_once '../config/gmail_api.php';
 ensure_system_settings_table($pdo);
 
-// Mailer dependency check.
+// Composer autoload check.
 $autoloadPath = __DIR__ . '/../vendor/autoload.php';
 
 if (!file_exists($autoloadPath)) {
@@ -19,11 +20,6 @@ if (!file_exists($autoloadPath)) {
 }
 
 require_once $autoloadPath;
-
-if (!class_exists('PHPMailer\\PHPMailer\\PHPMailer')) {
-    error_log("PHPMailer is not installed correctly.");
-    die("Email service is temporarily unavailable. Please contact the administrator.");
-}
 
 // Already logged in
 if (!empty($_SESSION['user_id'])) {
@@ -193,18 +189,14 @@ if (
                 // --------------------------------------------
 
                 try {
-                    $mail = create_system_mailer($mailSettings);
-                    $mail->addAddress($user['email'], $user['fullname']);
-                    $mail->isHTML(true);
-                    $mail->Subject = preg_replace(
+                    $subject = preg_replace(
                         '/[\r\n]+/',
                         ' ',
                         $mailSettings['mail_subject'] ?? 'ACLC Student Retention System - Password Reset OTP'
                     );
-
-                    $template = $mailSettings['mail_template']
-                        ?? file_get_contents(__DIR__ . '/../templates/password_reset_email.html');
-                    $mail->Body = str_replace(
+                    $template = ($mailSettings['mail_template'] ?? '')
+                        ?: file_get_contents(__DIR__ . '/../templates/password_reset_email.html');
+                    $htmlBody = str_replace(
                         ['{{name}}', '{{otp}}', '{{expiry_minutes}}', '{{app_name}}'],
                         [
                             htmlspecialchars($user['fullname'], ENT_QUOTES, 'UTF-8'),
@@ -218,11 +210,41 @@ if (
                         ],
                         $template
                     );
-                    $mail->AltBody =
+                    $plainBody =
                         "Your ACLC password reset OTP is: "
                         . $otp
                         . ". This code expires in 10 minutes.";
-                    $mail->send();
+
+                    $googleApiConfigured = false;
+                    foreach ([
+                        'GOOGLE_CLIENT_ID',
+                        'GOOGLE_CLIENT_SECRET',
+                        'GOOGLE_REFRESH_TOKEN',
+                        'GOOGLE_SENDER_EMAIL',
+                    ] as $variable) {
+                        $value = getenv($variable);
+                        if ($value !== false && trim($value) !== '') {
+                            $googleApiConfigured = true;
+                            break;
+                        }
+                    }
+
+                    if ($googleApiConfigured) {
+                        send_gmail_api_email(
+                            $user['email'],
+                            $subject,
+                            $htmlBody,
+                            $plainBody
+                        );
+                    } else {
+                        $mail = create_system_mailer($mailSettings);
+                        $mail->addAddress($user['email'], $user['fullname']);
+                        $mail->isHTML(true);
+                        $mail->Subject = $subject;
+                        $mail->Body = $htmlBody;
+                        $mail->AltBody = $plainBody;
+                        $mail->send();
+                    }
 
                     $success =
                         "A 6-digit verification code has been sent to your registered email address.";
@@ -242,7 +264,7 @@ if (
                     );
 
                     error_log(
-                        "Forgot Password SMTP Error: " . $e->getMessage()
+                        "Forgot Password Email Error: " . $e->getMessage()
                     );
 
                     $error =
